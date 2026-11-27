@@ -18,14 +18,54 @@ foreach ($teams as $team) {
     <?php if (count($players) === 0) { ?>
         <div class="alert alert-info">Databáza zatiaľ neobsahuje žiadnych hráčov.</div>
     <?php } else { ?>
-        <table class="table table-striped align-middle">
+        <div class="row g-2 mb-3" data-player-controls>
+            <div class="col-md-4">
+                <label class="form-label" for="player-search">Vyhľadať hráča</label>
+                <input class="form-control" id="player-search" type="search"
+                       placeholder="Meno alebo priezvisko" data-player-search>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="player-position-filter">Pozícia</label>
+                <select class="form-select" id="player-position-filter" data-player-position>
+                    <option value="">Všetky pozície</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="player-team-filter">Tím</label>
+                <select class="form-select" id="player-team-filter" data-player-team>
+                    <option value="">Všetky tímy</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-outline-secondary w-100" type="button" data-player-reset>
+                    Vymazať filtre
+                </button>
+            </div>
+        </div>
+        <p class="text-muted" data-player-count aria-live="polite"></p>
+        <table class="table table-striped align-middle" data-player-table>
             <thead>
             <tr>
-                <th>Meno</th>
-                <th>Priezvisko</th>
-                <th>Pozícia</th>
-                <th>Číslo dresu</th>
-                <th>Tím</th>
+                <th scope="col" data-sort-column="name">
+                    <button class="btn btn-link p-0 text-reset text-decoration-none" type="button"
+                            data-player-sort="name">Meno <span aria-hidden="true">↕</span></button>
+                </th>
+                <th scope="col" data-sort-column="surname">
+                    <button class="btn btn-link p-0 text-reset text-decoration-none" type="button"
+                            data-player-sort="surname">Priezvisko <span aria-hidden="true">↕</span></button>
+                </th>
+                <th scope="col" data-sort-column="position">
+                    <button class="btn btn-link p-0 text-reset text-decoration-none" type="button"
+                            data-player-sort="position">Pozícia <span aria-hidden="true">↕</span></button>
+                </th>
+                <th scope="col" data-sort-column="shirt-number">
+                    <button class="btn btn-link p-0 text-reset text-decoration-none" type="button"
+                            data-player-sort="shirt-number">Číslo dresu <span aria-hidden="true">↕</span></button>
+                </th>
+                <th scope="col" data-sort-column="team">
+                    <button class="btn btn-link p-0 text-reset text-decoration-none" type="button"
+                            data-player-sort="team">Tím <span aria-hidden="true">↕</span></button>
+                </th>
                 <th>Akcie</th>
             </tr>
             </thead>
@@ -48,6 +88,9 @@ foreach ($teams as $team) {
                     </td>
                 </tr>
             <?php } ?>
+            <tr data-player-empty hidden>
+                <td colspan="6" class="text-center text-muted">Zadaným filtrom nevyhovuje žiadny hráč.</td>
+            </tr>
             </tbody>
         </table>
     <?php } ?>
