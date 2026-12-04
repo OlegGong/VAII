@@ -1,8 +1,12 @@
 <?php
 
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var \Framework\Auth\AppUser $user */
 /** @var \App\Models\Player[] $players */
 /** @var \App\Models\Team[] $teams */
+$identity = $user->getIdentity();
+$isAdmin = $identity instanceof \App\Auth\UserIdentity && $identity->getRole() === 'admin';
+$columnCount = $isAdmin ? 6 : 5;
 $teamsById = [];
 foreach ($teams as $team) {
     $teamsById[$team->id] = $team;
@@ -12,7 +16,9 @@ foreach ($teams as $team) {
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1>Hráči</h1>
-        <a class="btn btn-success" href="<?= $link->url('player.form') ?>">+ Pridať hráča</a>
+        <?php if ($isAdmin) { ?>
+            <a class="btn btn-success" href="<?= $link->url('player.form') ?>">+ Pridať hráča</a>
+        <?php } ?>
     </div>
 
     <?php if (count($players) === 0) { ?>
@@ -66,7 +72,7 @@ foreach ($teams as $team) {
                     <button class="btn btn-link p-0 text-reset text-decoration-none" type="button"
                             data-player-sort="team">Tím <span aria-hidden="true">↕</span></button>
                 </th>
-                <th>Akcie</th>
+                <?php if ($isAdmin) { ?><th>Akcie</th><?php } ?>
             </tr>
             </thead>
             <tbody>
@@ -77,19 +83,21 @@ foreach ($teams as $team) {
                     <td><?= e($player->position) ?></td>
                     <td><?= e($player->shirtNumber) ?></td>
                     <td><?= e(isset($teamsById[$player->teamId]) ? $teamsById[$player->teamId]->name : 'Bez tímu') ?></td>
-                    <td class="d-flex gap-2">
-                        <a class="btn btn-sm btn-warning"
-                           href="<?= $link->url('player.form', ['id' => $player->id]) ?>">Upraviť</a>
-                        <form method="post" action="<?= $link->url('player.delete') ?>"
-                              onsubmit="return confirm('Naozaj chcete vymazať tohto hráča?');">
-                            <input type="hidden" name="id" value="<?= e($player->id) ?>">
-                            <button class="btn btn-sm btn-danger" type="submit">Vymazať</button>
-                        </form>
-                    </td>
+                    <?php if ($isAdmin) { ?>
+                        <td class="d-flex gap-2">
+                            <a class="btn btn-sm btn-warning"
+                               href="<?= $link->url('player.form', ['id' => $player->id]) ?>">Upraviť</a>
+                            <form method="post" action="<?= $link->url('player.delete') ?>"
+                                  onsubmit="return confirm('Naozaj chcete vymazať tohto hráča?');">
+                                <input type="hidden" name="id" value="<?= e($player->id) ?>">
+                                <button class="btn btn-sm btn-danger" type="submit">Vymazať</button>
+                            </form>
+                        </td>
+                    <?php } ?>
                 </tr>
             <?php } ?>
             <tr data-player-empty hidden>
-                <td colspan="6" class="text-center text-muted">Zadaným filtrom nevyhovuje žiadny hráč.</td>
+                <td colspan="<?= $columnCount ?>" class="text-center text-muted">Zadaným filtrom nevyhovuje žiadny hráč.</td>
             </tr>
             </tbody>
         </table>

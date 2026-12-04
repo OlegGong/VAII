@@ -74,6 +74,26 @@ Entita `Team` je s hráčmi prepojená vzťahom 1:N cez cudzí kľúč `players.
 Stránka **Tímy** obsahuje kompletný CRUD tímov. Detail tímu zobrazuje priradených
 hráčov a pri úprave hráča je možné jeho tím zmeniť alebo odstrániť.
 
+## Autentifikácia a oprávnenia
+
+Prihlasovanie používa session autentifikátor frameworku Vaííčko a používateľské účty
+uložené v tabuľke `users`. Heslá sa ukladajú pomocou `password_hash()` a overujú
+pomocou `password_verify()`. Registrácia vytvára iba účty s rolou `user`; rolu
+administrátora môže mať iba účet vytvorený správcom. Verejní návštevníci môžu
+prehliadať tímy a hráčov, zatiaľ čo pridávanie, úprava a mazanie záznamov aj
+administrácia sú kontrolované na serveri a povolené iba administrátorovi.
+
+Testovacie účty (heslo je v oboch prípadoch `password`):
+
+| Používateľské meno | Heslo | Rola |
+| --- | --- | --- |
+| `admin` | `password` | administrátor |
+| `fan` | `password` | používateľ |
+
+SQL skript [docker/sql/001_players.sql](docker/sql/001_players.sql) vytvorí tabuľky
+a ukážkové dáta vrátane týchto testovacích účtov pri prvej inicializácii databázy
+v Docker Compose.
+
 Technické požiadavky
 PHP a framework VAJKO.
 Oddelenie aplikačnej logiky od prezentačnej vrstvy.

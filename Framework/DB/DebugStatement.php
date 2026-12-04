@@ -2,6 +2,7 @@
 
 namespace Framework\DB;
 
+use PDO;
 use PDOStatement as PDOStatementAlias;
 
 /**
@@ -46,6 +47,17 @@ class DebugStatement
         $this->stmt->debugDumpParams(); // Dumps the parameters for logging
         Connection::appendQueryLog(ob_get_clean()); // Log the captured output
         return $result;
+    }
+
+    /**
+     * Fetches all remaining rows from the result set.
+     *
+     * @param int $mode The PDO fetch mode.
+     * @return array The rows returned by the statement.
+     */
+    public function fetchAll(int $mode = PDO::FETCH_DEFAULT, mixed ...$args): array
+    {
+        return $this->stmt->fetchAll($mode, ...$args);
     }
 
     /**

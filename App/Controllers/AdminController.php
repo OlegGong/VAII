@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Auth\UserIdentity;
 use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
@@ -19,15 +20,15 @@ class AdminController extends BaseController
     /**
      * Authorizes actions in this controller.
      *
-     * This method checks if the user is logged in, allowing or denying access to specific actions based
-     * on the authentication state.
+     * This method allows actions only to users with the administrator role.
      *
      * @param string $action The name of the action to authorize.
-     * @return bool Returns true if the user is logged in; false otherwise.
+     * @return bool Returns true if the user is an administrator; false otherwise.
      */
     public function authorize(Request $request, string $action): bool
     {
-        return $this->user->isLoggedIn();
+        $identity = $this->user->getIdentity();
+        return $identity instanceof UserIdentity && $identity->getRole() === 'admin';
     }
 
     /**

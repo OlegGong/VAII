@@ -3,6 +3,7 @@
 /** @var string $contentHTML */
 /** @var \Framework\Auth\AppUser $user */
 /** @var \Framework\Support\LinkGenerator $link */
+$identity = $user->getIdentity();
 ?>
 <!DOCTYPE html>
 <html lang="sk">
@@ -40,16 +41,20 @@
             </li>
         </ul>
         <?php if ($user->isLoggedIn()) { ?>
-            <span class="navbar-text">Logged in user: <b><?= e($user->getName()) ?></b></span>
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="<?= $link->url('auth.logout') ?>">Log out</a>
-                </li>
-            </ul>
+            <span class="navbar-text me-3">Prihlásený: <b><?= e($user->getName()) ?></b></span>
+            <?php if ($identity instanceof \App\Auth\UserIdentity && $identity->getRole() === 'admin') { ?>
+                <a class="nav-link me-2" href="<?= $link->url('admin.index') ?>">Administrácia</a>
+            <?php } ?>
+            <form method="post" action="<?= $link->url('auth.logout') ?>">
+                <button class="btn btn-outline-secondary btn-sm" type="submit">Odhlásiť sa</button>
+            </form>
         <?php } else { ?>
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item">
-                    <a class="nav-link" href="<?= App\Configuration::LOGIN_URL ?>">Log in</a>
+                    <a class="nav-link" href="<?= $link->url('auth.login') ?>">Prihlásiť sa</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="<?= $link->url('auth.register') ?>">Registrácia</a>
                 </li>
             </ul>
         <?php } ?>

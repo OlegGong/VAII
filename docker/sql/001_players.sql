@@ -40,3 +40,16 @@ SELECT 'Dávid', 'Strelec', 'Útočník', 77, id
 FROM teams
 WHERE name = 'ŠK Slovan Bratislava'
   AND (SELECT COUNT(*) FROM players) = 1;
+
+CREATE TABLE IF NOT EXISTS users (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    username VARCHAR(30) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    `role` ENUM('user', 'admin') NOT NULL DEFAULT 'user',
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_users_username (username)
+);
+
+INSERT IGNORE INTO users (username, password_hash, `role`) VALUES
+    ('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'admin'),
+    ('fan', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'user');

@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Auth\UserIdentity;
 use App\Models\Player;
 use App\Models\Team;
 use Exception;
@@ -11,6 +12,13 @@ use Framework\Http\Responses\Response;
 
 class TeamController extends BaseController
 {
+    public function authorize(Request $request, string $action): bool
+    {
+        $identity = $this->user->getIdentity();
+        return \in_array($action, ['index', 'detail'], true)
+            || ($identity instanceof UserIdentity && $identity->getRole() === 'admin');
+    }
+
     public function index(Request $request): Response
     {
         return $this->html([
